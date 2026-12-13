@@ -43,7 +43,7 @@
 | **Разработка игр и 2D/3D-графика** | 12 редактируемых low-poly ассетов в `Blender/` (персонажи ≈ 630 пол., окружение 1 296 пол.), каркас персонажа и UV `Hunter_Hood` (288 пол.), 17 PBR-материалов, ночной свет и Python-сборка сцены (`build_sector.py`, `build_blender_assets.py`). | [Docs/Art.md](Docs/Art.md) |
 | **ИИ для игр: агенты и решения** | **23 чистых Blueprint/UE5 ИИ-ассета** (0 строк игрового C++): `BP_PogonyaAIController`, `BT_Hunter`, `BB_Hunter`, `BTD_CanChaseTarget`, 4-сенсорный `AIPerception` (`Sight`/`Hearing`/`Touch`/`Prediction`), `BP_PatrolRoute` (`Loop`/`Return`), Dynamic `RecastNavMesh` + `NavArea_Obstacle`, `EQS_FindCover` & `EQS_FindAttackPos`, Smart Object `SO_GuardPost`, **Mass AI Crowd** (`ZoneGraph` 4 полосы + `ST_CrowdWorker` + 10/10 движущихся рабочих) + `09_Bot_Decision` / `10_Bot_Steering` для беглецов. | [Docs/AI.md](Docs/AI.md) |
 
-Идея, роли и правила победы описаны в [Docs/Concept.md](Docs/Concept.md). Пошаговый навигатор по графам для защиты — в [КАК_ОТКРЫТЬ_ГРАФЫ.txt](КАК_ОТКРЫТЬ_ГРАФЫ.txt).
+Идея, роли и правила победы описаны в [Docs/Concept.md](Docs/Concept.md), итоговая презентация (21 слайд) — в [Presentations/Pogonya_Rubezhka_2026.pptx](Presentations/Pogonya_Rubezhka_2026.pptx), а пошаговый навигатор по графам для защиты — в [КАК_ОТКРЫТЬ_ГРАФЫ.txt](КАК_ОТКРЫТЬ_ГРАФЫ.txt).
 
 ---
 
@@ -63,12 +63,13 @@ Pogonya/
 ├── Blender/                 # Исходники Pogonya_Characters.blend и Pogonya_Environment.blend
 ├── Scripts/                 # Python-пайплайн (build_sector.py, build_blender_assets.py) и скрипты запуска
 ├── Docs/                    # Документация по трём дисциплинам + чистые скриншоты и блок-схемы
+├── Presentations/           # Итоговая презентация Pogonya_Rubezhka_2026.pptx (21 слайд)
 ├── Play.cmd / Host.cmd      # Быстрый запуск одиночного матча и LAN-сервера
 ├── OpenBlueprints.cmd       # Быстрое открытие ключевых графов к защите
 └── Pogonya.uproject         # Конфигурация проекта Unreal Engine 5.8
 ```
 
-Служебные папки (`Binaries/`, `DerivedDataCache/`, `Intermediate/`, `Saved/`, `Presentations/`) исключены через [.gitignore](.gitignore).
+Служебные папки (`Binaries/`, `DerivedDataCache/`, `Intermediate/`, `Saved/`, `Reports/`) исключены через [.gitignore](.gitignore).
 
 ---
 
