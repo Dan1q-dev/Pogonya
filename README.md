@@ -21,9 +21,13 @@
 | --- | --- | --- |
 | ![Главное меню: Играть, Управление, Выход](Docs/Images/main-menu.jpg) | ![HUD беглеца: роль, задача, 2/3 жизней, таймер](Docs/Images/runner-hud.jpg) | ![HUD гонщика и преследование беглецов](Docs/Images/hunter-hud.jpg) |
 
-| Открытые ворота выхода | Панорама «Сектор 04» | Модели в Blender |
+| Открытые ворота выхода | Smart Object КПП и NavMesh | Mass AI Crowd (10 рабочих) |
 | --- | --- | --- |
-| ![Ворота открыты ключом — путь к спасению](Docs/Images/gate-open.jpg) | ![Ночной промышленный двор, контейнеры и освещение](Docs/Images/sector-overview.jpg) | ![Исходные low-poly ассеты окружения и материалов](Docs/Images/blender-environment.jpg) |
+| ![Ворота открыты ключом — путь к спасению](Docs/Images/gate-open.jpg) | ![Пост охраны Smart Object BP_GuardPost у КПП CONTROL](Docs/Images/ai-guardpost-smartobject.jpg) | ![10 рабочих Mass AI идут по полосам ZoneGraph в Секторе 04](Docs/Images/ai-mass-crowd.jpg) |
+
+| Панорама «Сектор 04» | Модели в Blender | Dynamic NavMesh и ZoneGraph |
+| --- | --- | --- |
+| ![Ночной промышленный двор, контейнеры и освещение](Docs/Images/sector-overview.jpg) | ![Исходные low-poly ассеты окружения и материалов](Docs/Images/blender-environment.jpg) | ![Сектор 04: Dynamic RecastNavMesh, BP_ObstacleZone и ZoneGraph](Docs/Images/ai-navmesh-zonegraph.jpg) |
 
 ![Предпросмотр раунда: меню, беглец, подсказка ключа, гонщик, открытые ворота и панорама двора](Docs/Images/game-preview.gif)
 
@@ -35,9 +39,9 @@
 
 | Направление | Что реализовано | Документация |
 | --- | --- | --- |
-| **Архитектура UE5 и Blueprints/C++** | 7 чистых игровых Blueprint-классов, 11 модульных графов в `BP_PogonyaCharacter`, Vector-движение створок ворот (`FInterpTo`) и предметов, процедурная анимация, 3 жизни, Slate-меню, HUD, Listen Server, **31/31 автотестов PASS**. | [Docs/Blueprints.md](Docs/Blueprints.md) |
+| **Архитектура UE5 и Blueprints/C++** | 7 чистых игровых Blueprint-классов, 12 модульных графов в `BP_PogonyaCharacter`, Vector-движение створок ворот (`FInterpTo`) и предметов, процедурная анимация, 3 жизни, Slate-меню, HUD, Listen Server, **31/31 автотестов PASS**. | [Docs/Blueprints.md](Docs/Blueprints.md) |
 | **Разработка игр и 2D/3D-графика** | 12 редактируемых low-poly ассетов в `Blender/` (персонажи ≈ 630 пол., окружение 1 296 пол.), каркас персонажа и UV `Hunter_Hood` (288 пол.), 17 PBR-материалов, ночной свет и Python-сборка сцены (`build_sector.py`, `build_blender_assets.py`). | [Docs/Art.md](Docs/Art.md) |
-| **ИИ для игр: агенты и решения** | Автодополнение матча ботами, дерево приоритетов `09_Bot_Decision` (0,35 с), оценка угрозы и бегство, локальный 8-лучевой обход препятствий `10_Bot_Steering` (`SphereTraceSingle`) и работа по общим серверным правилам. | [Docs/AI.md](Docs/AI.md) |
+| **ИИ для игр: агенты и решения** | **23 чистых Blueprint/UE5 ИИ-ассета** (0 строк игрового C++): `BP_PogonyaAIController`, `BT_Hunter`, `BB_Hunter`, `BTD_CanChaseTarget`, 4-сенсорный `AIPerception` (`Sight`/`Hearing`/`Touch`/`Prediction`), `BP_PatrolRoute` (`Loop`/`Return`), Dynamic `RecastNavMesh` + `NavArea_Obstacle`, `EQS_FindCover` & `EQS_FindAttackPos`, Smart Object `SO_GuardPost`, **Mass AI Crowd** (`ZoneGraph` 4 полосы + `ST_CrowdWorker` + 10/10 движущихся рабочих) + `09_Bot_Decision` / `10_Bot_Steering` для беглецов. | [Docs/AI.md](Docs/AI.md) |
 
 Идея, роли и правила победы описаны в [Docs/Concept.md](Docs/Concept.md). Пошаговый навигатор по графам для защиты — в [КАК_ОТКРЫТЬ_ГРАФЫ.txt](КАК_ОТКРЫТЬ_ГРАФЫ.txt).
 
@@ -48,6 +52,7 @@
 ```text
 Pogonya/
 ├── Content/Pogonya/
+│   ├── AI/                  # 23 чистых Blueprint/UE5 ИИ-ассета (BT, BB, Perception, EQS, Patrol, SmartObject, Mass AI, StateTree)
 │   ├── Blueprints/          # 7 игровых Blueprint (Character, GameMode, GameState, HUD, Pickup, Gate, Controller)
 │   ├── Maps/                # Основная карта L_Sector04.umap
 │   ├── Materials/           # 17 PBR-материалов окружения и ролей

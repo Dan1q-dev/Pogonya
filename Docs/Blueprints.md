@@ -16,7 +16,7 @@ flowchart LR
     State -->|Время и Escaped| HUD
 ```
 
-В `BP_PogonyaCharacter` логика разделена на **11 именованных графов**: `00_Input_and_Network`, `01_Movement`, `02_Camera_and_Sprint`, `03_Pickups_and_Escape`, `04_Stick_Attack`, `05_Three_Lives_and_Death`, `06_Jump`, `07_Appearance`, `08_Tick_and_Animation`, `09_Bot_Decision`, `10_Bot_Steering`.
+В `BP_PogonyaCharacter` логика разделена на **12 именованных графов**: `00_Input_and_Network`, `01_Movement`, `02_Camera_and_Sprint`, `03_Pickups_and_Escape`, `04_Stick_Attack`, `05_Three_Lives_and_Death`, `06_Jump`, `07_Appearance`, `08_Tick_and_Animation`, `09_Bot_Decision`, `10_Bot_Steering`, `11_AI_Perception_Noise`. Подсистема ИИ гонщика, патрулирования, EQS, Smart Object и Mass AI Crowd вынесена в **23 чистых Blueprint/UE5-ассета** в [Content/Pogonya/AI](../Content/Pogonya/AI) (подробнее в [Docs/AI.md](AI.md)).
 
 ## Предметы, ворота и побег (`03_Pickups_and_Escape`)
 
