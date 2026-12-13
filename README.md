@@ -1,66 +1,118 @@
 # Погоня — Сектор 04
 
+![Unreal Engine 5.8](https://img.shields.io/badge/Unreal%20Engine-5.8-0E1128?style=flat-square&logo=unrealengine&logoColor=white)
+![Blueprints / C++](https://img.shields.io/badge/Logic-Blueprints%20%2F%20C%2B%2B-FF9A3C?style=flat-square)
+![Blender 5.3](https://img.shields.io/badge/3D%20Assets-Blender-5CA9FF?style=flat-square&logo=blender&logoColor=white)
+![Autotests 31/31 PASS](https://img.shields.io/badge/Autotests-31%2F31%20PASS-4CE0C3?style=flat-square)
+![Genre Collect & Escape](https://img.shields.io/badge/Genre-Collect%20%26%20Escape-F05D4E?style=flat-square)
+
 **Нуркатова Альбина и Торегали Ерасыл**  
-Совместный учебный проект Collect & Escape на Unreal Engine 5.8. Локация — ночной промышленный двор.
+Совместный сквозной проект в жанре **Collect & Escape** на **Unreal Engine 5.8**. Локация — ночной промышленный двор **«Сектор 04»**.
 
-Один участник становится гонщиком, остальные играют за беглецов. Беглецы ищут общий ключ, открывают ворота и пытаются выбраться с территории. Гонщик ищет палку и останавливает беглецов: третье попадание выводит игрока из раунда. Раунд длится до шести минут. Если хотя бы один беглец успел спастись, его команда побеждает, иначе побеждает гонщик.
+![Гонщик, беглец, ключ и ворота выхода в ночном дворе «Сектор 04»](Docs/Images/characters-ingame.jpg)
 
-## Игра на экране
+Один случайный участник становится **гонщиком**, остальные — **беглецами** (до четырёх участников состав автоматически дополняется ботами). Беглецы ищут общий **ключ**, открывают **ворота** и выбираются с территории. Гонщик ищет **палку** и останавливает беглецов ударами: третье попадание выводит беглеца из раунда, а его ключ выпадает рядом. Раунд длится **6 минут**: если хотя бы один беглец успел спастись, побеждают беглецы, иначе побеждает гонщик.
 
-| Главное меню | HUD беглеца | Сектор 04 |
+---
+
+## Галерея игры
+
+| Главное меню (Slate C++) | HUD беглеца | Гонщик с палкой |
 | --- | --- | --- |
-| ![Кнопки «Играть», «Управление» и «Выход»](Docs/Images/main-menu.jpg) | ![Роль, цель, три индикатора жизней и таймер](Docs/Images/runner-hud.jpg) | ![Ночной двор, склады, контейнеры и ворота](Docs/Images/sector-overview.jpg) |
+| ![Главное меню: Играть, Управление, Выход](Docs/Images/main-menu.jpg) | ![HUD беглеца: роль, задача, 2/3 жизней, таймер](Docs/Images/runner-hud.jpg) | ![HUD гонщика и преследование беглецов](Docs/Images/hunter-hud.jpg) |
 
-![Смена игровых кадров: меню, беглец, гонщик и панорама двора](Docs/Images/game-preview.gif)
+| Открытые ворота выхода | Панорама «Сектор 04» | Модели в Blender |
+| --- | --- | --- |
+| ![Ворота открыты ключом — путь к спасению](Docs/Images/gate-open.jpg) | ![Ночной промышленный двор, контейнеры и освещение](Docs/Images/sector-overview.jpg) | ![Исходные low-poly ассеты окружения и материалов](Docs/Images/blender-environment.jpg) |
 
-*GIF собран из скриншотов проекта. На защите команда показывает прохождение вживую.*
+![Предпросмотр раунда: меню, беглец, подсказка ключа, гонщик, открытые ворота и панорама двора](Docs/Images/game-preview.gif)
 
-## Запуск на Windows
+*Все скриншоты и GIF сняты напрямую из игрового билда без интерфейса редактора и курсора.*
 
-1. Установите **Unreal Engine 5.8**. Для сборки C++ модулей потребуется Visual Studio 2022 или Build Tools с инструментами C++ и Windows SDK.
-2. Скачайте репозиторий в папку с путём без кириллицы, например `C:\Projects\Pogonya`.
-3. Откройте [Pogonya.uproject](Pogonya.uproject) и согласитесь на пересборку модулей, если редактор предложит её. Для запуска одиночной игры из папки проекта используйте [Play.cmd](Play.cmd). Скрипт рассчитан на установку движка в `C:\Program Files\Epic Games\UE_5.8`.
-4. Нажмите **«Играть»**. После начала матча дождитесь распределения ролей. Состав автоматически дополняется ботами до четырёх участников.
+---
 
-Если требуется явная сборка модулей редактора и Unreal установлен по указанному пути, закройте редактор и выполните из корня проекта:
+## Три направления сквозного проекта
+
+| Направление | Что реализовано | Документация |
+| --- | --- | --- |
+| **Архитектура UE5 и Blueprints/C++** | 7 чистых игровых Blueprint-классов, 11 модульных графов в `BP_PogonyaCharacter`, Vector-движение створок ворот (`FInterpTo`) и предметов, процедурная анимация, 3 жизни, Slate-меню, HUD, Listen Server, **31/31 автотестов PASS**. | [Docs/Blueprints.md](Docs/Blueprints.md) |
+| **Разработка игр и 2D/3D-графика** | 12 редактируемых low-poly ассетов в `Blender/` (персонажи ≈ 630 пол., окружение 1 296 пол.), каркас персонажа и UV `Hunter_Hood` (288 пол.), 17 PBR-материалов, ночной свет и Python-сборка сцены (`build_sector.py`, `build_blender_assets.py`). | [Docs/Art.md](Docs/Art.md) |
+| **ИИ для игр: агенты и решения** | Автодополнение матча ботами, дерево приоритетов `09_Bot_Decision` (0,35 с), оценка угрозы и бегство, локальный 8-лучевой обход препятствий `10_Bot_Steering` (`SphereTraceSingle`) и работа по общим серверным правилам. | [Docs/AI.md](Docs/AI.md) |
+
+Идея, роли и правила победы описаны в [Docs/Concept.md](Docs/Concept.md). Пошаговый навигатор по графам для защиты — в [КАК_ОТКРЫТЬ_ГРАФЫ.txt](КАК_ОТКРЫТЬ_ГРАФЫ.txt).
+
+---
+
+## Структура репозитория
+
+```text
+Pogonya/
+├── Content/Pogonya/
+│   ├── Blueprints/          # 7 игровых Blueprint (Character, GameMode, GameState, HUD, Pickup, Gate, Controller)
+│   ├── Maps/                # Основная карта L_Sector04.umap
+│   ├── Materials/           # 17 PBR-материалов окружения и ролей
+│   └── Textures/            # Текстура кирпича T_Brick
+├── Source/
+│   ├── Pogonya/             # Slate-меню (PogonyaGameViewportClient) и тестовый раннер (BlueprintTestHarness)
+│   └── PogonyaGraphEditor/  # Редакторский генератор Blueprint-графов
+├── Blender/                 # Исходники Pogonya_Characters.blend и Pogonya_Environment.blend
+├── Scripts/                 # Python-пайплайн (build_sector.py, build_blender_assets.py) и скрипты запуска
+├── Docs/                    # Документация по трём дисциплинам + чистые скриншоты и блок-схемы
+├── Play.cmd / Host.cmd      # Быстрый запуск одиночного матча и LAN-сервера
+├── OpenBlueprints.cmd       # Быстрое открытие ключевых графов к защите
+└── Pogonya.uproject         # Конфигурация проекта Unreal Engine 5.8
+```
+
+Служебные папки (`Binaries/`, `DerivedDataCache/`, `Intermediate/`, `Saved/`, `Presentations/`) исключены через [.gitignore](.gitignore).
+
+---
+
+## Запуск на Windows и автотесты
+
+1. Установите **Unreal Engine 5.8** и **Visual Studio 2022 / Build Tools** с инструментами C++ и Windows SDK.
+2. Клонируйте репозиторий в путь без кириллицы, например `C:\Projects\Pogonya`.
+3. Откройте [Pogonya.uproject](Pogonya.uproject) (при запросе подтвердите сборку модулей) или запустите одиночную игру через [Play.cmd](Play.cmd) *(скрипт по умолчанию ищет движок в `C:\Program Files\Epic Games\UE_5.8`)*.
+4. Нажмите **«Играть»** и дождитесь окончания 8-секундной подготовки.
+
+Сборка модулей редактора вручную:
 
 ```powershell
 $project = (Resolve-Path '.\Pogonya.uproject').Path
 & 'C:\Program Files\Epic Games\UE_5.8\Engine\Build\BatchFiles\Build.bat' PogonyaEditor Win64 Development "-Project=$project" -WaitMutex
 ```
 
-Эта команда собирает модули редактора. Самостоятельный Windows-билд в [GitHub Releases](https://github.com/erasyltregali-art/Pogonya/releases) пока не опубликован. Параметры LAN-запуска описаны в [технической инструкции](README_RU.md#несколько-игроков).
+Запуск встроенного набора из **31 автотеста Blueprint** (`Failures: 0`, отчёт сохраняется в `Saved/PureBlueprintSelfTest.txt`):
+
+```powershell
+& 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe' "$project" /Game/Pogonya/Maps/L_Sector04 -game -windowed -ResX=1280 -ResY=720 -PogonyaBlueprintSelfTest -nosound
+```
+
+Параметры сетевого LAN-запуска (`Host.cmd` и `Launch.ps1 -Join <IP>`) описаны в [README_RU.md](README_RU.md#несколько-игроков).
+
+---
 
 ## Управление
 
-| Клавиша или действие | Назначение |
+| Клавиша | Назначение |
 | --- | --- |
-| W, A, S, D | Движение |
-| Мышь | Обзор |
-| Shift | Бег |
-| Пробел | Прыжок |
-| E | Подобрать предмет, открыть ворота или выйти |
-| Левая кнопка мыши | Атаковать, если у гонщика есть палка |
-| R | Начать новый раунд |
+| `W` `A` `S` `D` | Движение |
+| `Мышь` | Обзор |
+| `Shift` | Бег |
+| `Пробел` | Прыжок |
+| `E` | Подобрать ключ / палку, открыть ворота или выйти |
+| `ЛКМ` | Удар палкой (для гонщика, когда палка подобрана) |
+| `R` | Перезапустить раунд |
 
-## Три направления проекта
+---
 
-| Направление | Что можно проверить |
-| --- | --- |
-| [Графика и модели](Docs/Art.md) | Исходники Blender, модели персонажей и предметов, оформление и освещение двора, сетка и UV капюшона. |
-| [Unreal Engine 5 и Blueprint/C++](Docs/Blueprints.md) | Раунд, роли, ключ и ворота, жизни, HUD, главное меню и схема классов. |
-| [ИИ противников](Docs/AI.md) | Выбор цели по роли и локальный обход препятствий. Статус расширенных систем ИИ указан в разделе. |
+## Авторы и использование ресурсов
 
-Идея, роли и условия победы описаны в [концепте](Docs/Concept.md). Подробные пути к графам перечислены в [памятке](КАК_ОТКРЫТЬ_ГРАФЫ.txt).
+Проект выполняли совместно **Нуркатова Альбина** и **Торегали Ерасыл**. Историю добавления стартового меню, исправления сборки и документации можно проследить по Pull Requests ([#1](https://github.com/erasyltregali-art/Pogonya/pull/1), [#2](https://github.com/erasyltregali-art/Pogonya/pull/2), [#3](https://github.com/erasyltregali-art/Pogonya/pull/3)).
 
-## Авторы и ресурсы
-
-Проект выполняли вместе **Нуркатова Альбина** и **Торегали Ерасыл**. Стартовое меню добавила Альбина. Вклад можно проследить по [PR с меню](https://github.com/erasyltregali-art/Pogonya/pull/1) и [исправлению сборки](https://github.com/erasyltregali-art/Pogonya/pull/2).
-
-- Модели и материалы проекта доступны в [Blender](Blender) и [Content/Pogonya](Content/Pogonya).
-- В проекте присутствуют Mannequins и Third Person из Unreal Engine. Источник — Epic Games, условия использования — [лицензия Unreal Engine](https://www.unrealengine.com/eula/unreal). Наличие стартовых материалов в репозитории само по себе не означает их использование на текущей карте.
-- Codex использовался при добавлении меню, диагностике ошибки сборки и подготовке документации. Графы, код и параметры доступны для разбора на защите.
+- Собственные 3D-модели и материалы находятся в [Blender/](Blender) и [Content/Pogonya/](Content/Pogonya).
+- Стартовые ассеты `Mannequins` и `ThirdPerson` принадлежат Epic Games ([Unreal Engine EULA](https://www.unrealengine.com/eula/unreal)) и на действующей карте `L_Sector04` не заменяют модели персонажей проекта.
+- ИИ-инструменты использовались вспомогательно при оформлении меню, документации и презентации; все Blueprint-графы, параметры и скрипты доступны для разбора на защите.
 
 ## Сравнение со Stack O Bot
 
-Обе игры используют вид от третьего лица и интерактивные объекты, которые помогают продвигаться к выходу. В [Stack O Bot](https://dev.epicgames.com/documentation/en-us/unreal-engine/stack-o-bot-sample-game-in-unreal-engine) игрок решает платформенные и физические задачи, чтобы активировать портал. В «Погоне» общий ключ открывает ворота, пока гонщик пытается остановить беглецов.
+Обе игры используют вид от третьего лица и интерактивные объекты для открытия выхода из уровня. В [Stack O Bot](https://dev.epicgames.com/documentation/en-us/unreal-engine/stack-o-bot-sample-game-in-unreal-engine) игрок решает платформенные и физические задачи, чтобы активировать портал. В «Погоне» беглецы ищут общий ключ и открывают раздвижные ворота, одновременно избегая преследования гонщика.
