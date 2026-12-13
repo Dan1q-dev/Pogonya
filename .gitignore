@@ -23,6 +23,7 @@ Build/
 Thumbs.db
 Desktop.ini
 
-# Presentation and report deliverables are kept separately from the game source
+# Temporary reports stay ignored; final presentation deck is tracked in repo
 Reports/
-Presentations/
+Presentations/*
+!Presentations/Pogonya_Rubezhka_2026.pptx
