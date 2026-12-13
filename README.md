@@ -29,6 +29,8 @@
 | --- | --- | --- |
 | ![Ночной промышленный двор, контейнеры и освещение](Docs/Images/sector-overview.jpg) | ![Исходные low-poly ассеты окружения и материалов](Docs/Images/blender-environment.jpg) | ![Сектор 04: Dynamic RecastNavMesh, BP_ObstacleZone и ZoneGraph](Docs/Images/ai-navmesh-zonegraph.jpg) |
 
+[Смотреть видео «Погоня — Сектор 04» с подсказками (1:43)](Docs/Media/Pogonya-captioned.mp4)
+
 ![Предпросмотр раунда: меню, беглец, подсказка ключа, гонщик, открытые ворота и панорама двора](Docs/Images/game-preview.gif)
 
 *Все скриншоты и GIF сняты напрямую из игрового билда без интерфейса редактора и курсора.*
