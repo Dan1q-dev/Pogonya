@@ -75,15 +75,15 @@ BP_PogonyaGameMode → 02_Start_Round → StartRound.
 03_Resolve_Round: проверка оставшихся беглецов, гонщика и времени; выбор победителя.
 BP_PogonyaController → 01_Restart_Request: R вызывает серверное событие ServerRestartRound.
 
-8. ИИ И АГЕНТЫ (23 ЧИСТЫХ BLUEPRINT/UE5 АССЕТА В Content → Pogonya → AI)
+8. ИИ И АГЕНТЫ (27 ЧИСТЫХ BLUEPRINT/UE5 АССЕТОВ В Content → Pogonya → AI)
 Вся система ИИ сделана полностью на стандартных узлах Blueprint и графах UE 5.8 (без изменений в C++):
-- Контроллер и Behavior Tree: BP_PogonyaAIController (01_Start_BehaviorTree, 02_Perception_Sight_Hearing_Touch_Prediction), BT_Hunter (6 веток), BB_Hunter (12 ключей), BTD_IsBotActive, кастомный декоратор BTD_CanChaseTarget.
-- AI Perception (4 сенсора): Sight (1800/2200 см, 70°), Hearing (1400 см), Touch, Prediction (1,5 с). В BP_PogonyaCharacter → граф 11_AI_Perception_Noise шлёт ReportNoiseEvent при беге и ReportTouchEvent при ударе.
+- Контроллер, Behavior Tree и Services: BP_PogonyaAIController (01_Start_BehaviorTree, 02_Perception_Sight_Hearing_Touch_Prediction), BT_Hunter (ветка A — 6 приоритетов Гонщика; ветка B — NavMesh-тактика Беглецов), BB_Hunter (12 ключей), декораторы BTD_IsBotActive, BTD_IsHunter, BTD_CanChaseTarget (3800 см), сервисы BTS_HunterCombat (0,25 с: спринт, подбор, удар на бегу) и BTS_RunnerBrain (0,30 с: побег от гонщика, поиск ключа, выход к воротам).
+- AI Perception (4 сенсора): Sight (2600/3100 см, 95°), Hearing (1600 см), Touch, Prediction (1,5 с). В BP_PogonyaCharacter → граф 11_AI_Perception_Noise шлёт ReportNoiseEvent при беге и ReportTouchEvent при ударе.
 - Патруль (Loop и Return): BP_PatrolRoute (актор AI_BP_PatrolRoute_Sector04 на карте, 6 точек на SplineComponent; флаг bReturnMode переключает Loop / Return; события OnPatrolPointEnter / OnPatrolPointExit).
-- Dynamic NavMesh и EQS: нажмите клавишу P во вьюпорте L_Sector04, чтобы увидеть динамический RecastNavMesh и зоны препятствий (AI_NavModifier_ObstacleZone, AI_BP_ObstacleZone с NavArea_Obstacle). EQS-запросы EQS_FindCover и EQS_FindAttackPos (с контекстом EQC_TargetPlayer) запускаются напрямую из BT_Hunter.
+- Dynamic NavMesh и EQS: нажмите клавишу P во вьюпорте L_Sector04, чтобы увидеть динамический RecastNavMesh и зоны препятствий (AI_NavModifier_ObstacleZone, AI_BP_ObstacleZone с NavArea_Obstacle). EQS-запросы EQS_FindCover и EQS_FindAttackPos (по 1 Option и 3 теста с контекстом EQC_TargetPlayer) запускаются напрямую из BT_Hunter.
 - Smart Object: SO_GuardPost и BP_GuardPost (AI_BP_GuardPost_SmartObject у будки КПП CONTROL), задача BTT_UseGuardPost (Find → Claim → MoveTo → Watch → Release).
-- Mass AI Crowd и State Tree: AI_ZoneShape_CrowdLoop (профиль Sector04_CrowdLane, 4 полосы в Config/DefaultPlugins.ini), AI_MassSpawner_CrowdWorkers (10 рабочих BP_CrowdWorkerVisual), DA_CrowdWorkerConfig (10 трейтов), DA_PlayerObstacleConfig (обход игрока), скомпилированный ST_CrowdWorker (WanderAlongLane ⇄ IdlePause). Нажмите Simulate (Alt+S) или Play — 10 рабочих сразу идут по полосам двора.
-- Боты-беглецы: BP_PogonyaCharacter → 09_Bot_Decision (поиск ключа, побег, уклонение) и 10_Bot_Steering (8 сферических трассировок).
+- Mass AI Crowd и State Tree: AI_ZoneShape_CrowdLoop (профиль Sector04_CrowdLane, 4 полосы в Config/DefaultPlugins.ini), AI_MassSpawner_CrowdWorkers (10 рабочих BP_CrowdWorkerVisual с коллизией Pawn, плавным автоповоротом по курсу и процедурной анимацией рук и ног), DA_CrowdWorkerConfig (10 трейтов), DA_PlayerObstacleConfig (ActorToMass обход игроков/ботов), скомпилированный ST_CrowdWorker (WanderAlongLane ⇄ IdlePause). Нажмите Simulate (Alt+S) или Play — 10 рабочих сразу идут по полосам двора.
+- Резервные графы ботов в BP_PogonyaCharacter: 09_Bot_Decision и 10_Bot_Steering (8 сферических трассировок) сохранены для разбора на защите и не конфликтуют с NavMesh-управлением BP_PogonyaAIController.
 
 9. ГДЕ МОДЕЛЬ ПЕРСОНАЖА
 BP_PogonyaCharacter → Viewport и панель Components.

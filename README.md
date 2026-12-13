@@ -43,7 +43,7 @@
 | --- | --- | --- |
 | **Архитектура UE5 и Blueprints/C++** | 7 чистых игровых Blueprint-классов, 12 модульных графов в `BP_PogonyaCharacter`, Vector-движение створок ворот (`FInterpTo`) и предметов, процедурная анимация, 3 жизни, Slate-меню, HUD, Listen Server, **31/31 автотестов PASS**. | [Docs/Blueprints.md](Docs/Blueprints.md) |
 | **Разработка игр и 2D/3D-графика** | 12 редактируемых low-poly ассетов в `Blender/` (персонажи ≈ 630 пол., окружение 1 296 пол.), каркас персонажа и UV `Hunter_Hood` (288 пол.), 17 PBR-материалов, ночной свет и Python-сборка сцены (`build_sector.py`, `build_blender_assets.py`). | [Docs/Art.md](Docs/Art.md) |
-| **ИИ для игр: агенты и решения** | **23 чистых Blueprint/UE5 ИИ-ассета** (0 строк игрового C++): `BP_PogonyaAIController`, `BT_Hunter`, `BB_Hunter`, `BTD_CanChaseTarget`, 4-сенсорный `AIPerception` (`Sight`/`Hearing`/`Touch`/`Prediction`), `BP_PatrolRoute` (`Loop`/`Return`), Dynamic `RecastNavMesh` + `NavArea_Obstacle`, `EQS_FindCover` & `EQS_FindAttackPos`, Smart Object `SO_GuardPost`, **Mass AI Crowd** (`ZoneGraph` 4 полосы + `ST_CrowdWorker` + 10/10 движущихся рабочих) + `09_Bot_Decision` / `10_Bot_Steering` для беглецов. | [Docs/AI.md](Docs/AI.md) |
+| **ИИ для игр: агенты и решения** | **27 чистых Blueprint/UE5 ИИ-ассетов** (0 строк игрового C++): `BP_PogonyaAIController`, `BT_Hunter` (ветки Гонщика и Беглецов на Dynamic NavMesh), `BB_Hunter`, 3 декоратора (`BTD_IsBotActive`, `BTD_IsHunter`, `BTD_CanChaseTarget`), 2 сервиса (`BTS_HunterCombat`, `BTS_RunnerBrain`), 8 задач, 4-сенсорный `AIPerception` (`Sight`/`Hearing`/`Touch`/`Prediction`), `BP_PatrolRoute` (`Loop`/`Return`), Dynamic `RecastNavMesh` + `NavArea_Obstacle`, `EQS_FindCover` & `EQS_FindAttackPos`, Smart Object `SO_GuardPost`, **Mass AI Crowd** (`ZoneGraph` 4 полосы + `ST_CrowdWorker` + 10 анимированных рабочих с коллизией). | [Docs/AI.md](Docs/AI.md) |
 
 Идея, роли и правила победы описаны в [Docs/Concept.md](Docs/Concept.md), итоговая презентация (21 слайд) — в [Presentations/Pogonya_Rubezhka_2026.pptx](Presentations/Pogonya_Rubezhka_2026.pptx), а пошаговый навигатор по графам для защиты — в [КАК_ОТКРЫТЬ_ГРАФЫ.txt](КАК_ОТКРЫТЬ_ГРАФЫ.txt).
 
@@ -54,7 +54,7 @@
 ```text
 Pogonya/
 ├── Content/Pogonya/
-│   ├── AI/                  # 23 чистых Blueprint/UE5 ИИ-ассета (BT, BB, Perception, EQS, Patrol, SmartObject, Mass AI, StateTree)
+│   ├── AI/                  # 27 чистых Blueprint/UE5 ИИ-ассетов (BT, BB, Services, Perception, EQS, Patrol, SmartObject, Mass AI, StateTree)
 │   ├── Blueprints/          # 7 игровых Blueprint (Character, GameMode, GameState, HUD, Pickup, Gate, Controller)
 │   ├── Maps/                # Основная карта L_Sector04.umap
 │   ├── Materials/           # 17 PBR-материалов окружения и ролей

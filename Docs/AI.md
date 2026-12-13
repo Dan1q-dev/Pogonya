@@ -1,21 +1,28 @@
 # Искусственный интеллект и агенты (Unreal Engine 5.8 · Pure Blueprints)
 
-Вся система ИИ и агентов реализована **на чистых Blueprint и встроенных ассетах UE 5.8** в [Content/Pogonya/AI](../Content/Pogonya/AI) (**23 ассета**, **0 изменений в C++**). При старте матча свободные слоты до четырёх участников автоматически заполняются ботами (`bBot = true`), а по периметру двора **«Сектор 04»** движется фоновая толпа из **10 рабочих ночной смены** на базе **Mass AI Crowd**.
+Вся система ИИ и агентов реализована **на чистых Blueprint и встроенных ассетах UE 5.8** в [Content/Pogonya/AI](../Content/Pogonya/AI) (**27 ассетов**, **0 изменений в C++**). При старте матча свободные слоты до четырёх участников автоматически заполняются ботами (`bBot = true`), а по периметру двора **«Сектор 04»** движется фоновая толпа из **10 рабочих ночной смены** на базе **Mass AI Crowd**.
 
 ---
 
-## 1. AIController, Behavior Tree, Blackboard и Custom Decorator
+## 1. AIController, Behavior Tree, Blackboard, Decorators и Services
 
 - **`BP_PogonyaAIController`** (наследует `AAIController`) автоматически подключается к `BP_PogonyaCharacter` (`AutoPossessAI = PlacedInWorldOrSpawned`) и запускает **`BT_Hunter`** (`01_Start_BehaviorTree`) с памятью **`BB_Hunter`** (12 ключей: `SelfActor`, `TargetActor`, `LastKnownLocation`, `MoveLocation`, `PatrolLocation`, `CoverLocation`, `AttackLocation`, `HasLineOfSight`, `InvestigatingNoise`, `GuardPostClaimed`, `PatrolIndex`, `PatrolDirection`).
-- **`BTD_IsBotActive`** (`BTDecorator_BlueprintBase`) проверяет, что бот активен (`bBot && bHunter && !bOut && bStarted && !bFinished`).
-- **`BTD_CanChaseTarget`** — кастомный Blueprint-декоратор (`PerformConditionCheckAI`), разрешающий преследование только если у гонщика есть палка (`bStick`), цель жива (`!Target.bOut`) и дистанция `<= MaxChaseDistance` (`2400 см`).
-- **`BT_Hunter`** — 6 приоритетных веток под корневым `Selector`:
-  1. **Подбор палки:** `BTT_FindNearestPickup` → `MoveTo(MoveLocation)` → `GraphInteract`.
-  2. **Погоня и атака:** `BTD_CanChaseTarget` → `RunEQS(EQS_FindAttackPos)` → `MoveTo` → `BTT_AttackTarget`.
-  3. **Расследование стимула:** `InvestigatingNoise` → `MoveTo(LastKnownLocation)` → `RunEQS(EQS_FindCover)` → `BTT_ClearInvestigation`.
-  4. **Патрулирование маршрута:** `BTT_GetNextPatrolPoint` → `MoveTo(PatrolLocation)` → `BTT_NotifyPatrolArrival`.
-  5. **Дежурство на посту КПП (Smart Object):** `BTT_UseGuardPost` (`Find → Claim → MoveTo → Watch → Release`).
-  6. **Свободный обход NavMesh:** `BTT_FindRandomPoint` → `MoveTo(MoveLocation)` → `Wait(1,5 с)`.
+- **Кастомные Blueprint-декораторы (`BTDecorator_BlueprintBase`):**
+  - **`BTD_IsBotActive`** — активирует BT только для живых ботов во время раунда (`bBot && !bOut && bStarted && !bFinished`).
+  - **`BTD_IsHunter`** — разделяет дерево на ролевые подветки Гонщика (`bHunter == true`) и Беглецов (инверсия `bInverseCondition = true`, `FlowAbortMode = Self`).
+  - **`BTD_CanChaseTarget`** — разрешает преследование только при наличии палки (`bStick`), живой цели (`!Target.bOut`) и дистанции `<= MaxChaseDistance` (`3800 см`).
+- **Кастомные Blueprint-сервисы (`BTService_BlueprintBase`):**
+  - **`BTS_HunterCombat`** (`0,25 с`) — удерживает спринт гонщика (`610 см/с`), мгновенно хватает палку рядом, снимает выбывшие цели, захватывает ближайшего беглеца и наносит `GraphAttack` **на бегу** при сближении `<= 185 см`.
+  - **`BTS_RunnerBrain`** (`0,30 с`) — управляет тактикой беглецов на динамическом NavMesh: спринт (`570 см/с`), мгновенный `GraphInteract` у ключа/ворот, бегство от гонщика (`< 760 см` → безопасная NavMesh-точка), охота за ключом и побег к воротам `(0, 2550)`.
+- **`BT_Hunter`** — две ролевые ветки под корневым `Selector`:
+  - **Ветка A (Гонщик, 6 приоритетов):**
+    1. **Подбор палки:** `BTT_FindNearestPickup` → `MoveTo(MoveLocation)` → `BTT_InteractPickup` (`GraphInteract`).
+    2. **Погоня и атака:** `BTD_CanChaseTarget` → `RunEQS(EQS_FindAttackPos)` *(с `ForceSuccess`)* → динамический `MoveTo(TargetActor, bTrackMovingGoal=true)` → `BTT_AttackTarget`.
+    3. **Расследование стимула:** `InvestigatingNoise` → `MoveTo(LastKnownLocation)` → `RunEQS(EQS_FindCover)` *(с `ForceSuccess`)* → `BTT_ClearInvestigation`.
+    4. **Патрулирование маршрута:** `BTT_GetNextPatrolPoint` → `MoveTo(PatrolLocation)` → `BTT_NotifyPatrolArrival`.
+    5. **Дежурство на посту КПП (Smart Object):** `BTT_UseGuardPost` (`Find → Claim → MoveTo → Watch → Release`).
+    6. **Свободный обход NavMesh:** `BTT_FindRandomPoint` → `MoveTo(MoveLocation)`.
+  - **Ветка B (Беглецы, NavMesh):** `BTS_RunnerBrain` → динамический `MoveTo(MoveLocation, bObserveBlackboardValue=true)` → `BTT_InteractPickup`.
 
 ---
 
@@ -25,8 +32,8 @@
 
 | Сенсор | Параметры | Источник стимулов |
 | --- | --- | --- |
-| **Sight** (доминирующий) | `SightRadius = 1800 см`, `LoseSightRadius = 2200 см`, `70°`, `AutoSuccess = 350 см`, `MaxAge = 6 с` | `UAIPerceptionStimuliSourceComponent` на `BP_PogonyaCharacter` |
-| **Hearing** | `HearingRange = 1400 см`, `MaxAge = 5 с` | Граф `11_AI_Perception_Noise` (`EmitFootstepNoise` → `ReportNoiseEvent` при беге) |
+| **Sight** (доминирующий) | `SightRadius = 2600 см`, `LoseSightRadius = 3100 см`, `95°`, `AutoSuccess = 450 см`, `MaxAge = 6 с` | `UAIPerceptionStimuliSourceComponent` на `BP_PogonyaCharacter` (фильтр живых беглецов) |
+| **Hearing** | `HearingRange = 1600 см`, `MaxAge = 5 с` | Граф `11_AI_Perception_Noise` (`EmitFootstepNoise` → `ReportNoiseEvent` при беге) |
 | **Touch** | `MaxAge = 3 с` | Граф `11_AI_Perception_Noise` (`ReceiveHit` → `ReportTouchEvent`) |
 | **Prediction** | `MaxAge = 4 с`, прогноз на `1,5 с` вперёд | `RequestPredictionEvent` при потере прямой видимости (`SuccessfullySensed = false`) |
 
@@ -68,17 +75,17 @@
 
 - **Zone Graph (`Config/DefaultPlugins.ini` + `AI_ZoneShape_CrowdLoop`):** профиль полосы **`Sector04_CrowdLane`** (2×2 встречные полосы по `130 см`, итого 4 полосы в `ZoneGraphData`), теги `Crowd` (bit 0), `Pedestrian` (bit 1), `Danger` (bit 2).
 - **State Tree (`ST_CrowdWorker`, `MassStateTreeSchema`, `ReadyToRun = true`):** состояния `WanderAlongLane` (`FMassZoneGraphFindWanderTarget` + `FMassZoneGraphPathFollowTask`) ⇄ `IdlePause` (`FMassZoneGraphStandTask`, 2 с).
-- **Entity Config (`DA_CrowdWorkerConfig`, 10 трейтов):** `MassLODCollector`, `MassSimulationLOD`, `MassAssortedFragments`, `MassCrowdMember`, `MassCrowdVisualization` (`BP_CrowdWorkerVisual` + Puppet `MassAgentFeetLocationSyncTrait`), `MassMovement` (`bIsCodeDrivenMovement = true`, `150–180 см/с`), `MassZoneGraphNavigation`, `MassSteering`, `MassObstacleAvoidance`, `MassSmoothOrientation`, `MassStateTree`.
-- **Обход игрока (`DA_PlayerObstacleConfig`):** на `BP_PogonyaCharacter` добавлен `MassAgentComponent` с `MassNavigationObstacleTrait` — рабочие толпы обходят игрока и ботов.
-- **Живая проверка (`AI_MassSpawner_CrowdWorkers`):** в симуляции UE 5.8 спавнятся и активно перемещаются **10 из 10 рабочих** (`max Δ = 778,8 см`, `TOTAL RUNTIME VERIFY FAILS: 0`).
+- **Entity Config (`DA_CrowdWorkerConfig`, 10 трейтов):** `MassLODCollector`, `MassSimulationLOD`, `MassAssortedFragments`, `MassCrowdMember`, `MassCrowdVisualization` (`BP_CrowdWorkerVisual` — сегментированная модель рабочего ночной смены с капсульной коллизией `WorkerCollision` (`Block Pawn`), плавным поворотом по ходу движения (`TG_PostUpdateWork` + `RInterpTo`) и процедурной анимацией шага рук и ног `HipL/R`, `ShoulderL/R`), `MassMovement` (`bIsCodeDrivenMovement = true`, `150–180 см/с`), `MassZoneGraphNavigation`, `MassSteering`, `MassObstacleAvoidance`, `MassSmoothOrientation`, `MassStateTree`.
+- **Обход игрока (`DA_PlayerObstacleConfig`):** на `BP_PogonyaCharacter` добавлен `MassAgentComponent` с `MassNavigationObstacleTrait` и односторонней синхронизацией **`ActorToMass`** — рабочие толпы обходят игрока и ботов, не мешая управлению персонажами.
+- **Живая проверка (`AI_MassSpawner_CrowdWorkers`):** в симуляции UE 5.8 спавнятся и активно движутся **10 из 10 рабочих** (`10/10` анимация шага, `10/10` коллизия `Pawn`, `0` предупреждений EQS, `31/31` автотестов PASS).
 
 ![Живая симуляция: 10 рабочих Mass AI идут по полосам ZoneGraph в Секторе 04](Images/ai-mass-crowd.jpg)
 
 ---
 
-## 7. ИИ ботов-беглецов (`09_Bot_Decision` и `10_Bot_Steering`)
+## 7. Навигация и резервный обход беглецов (`BTS_RunnerBrain`, `09_Bot_Decision` и `10_Bot_Steering`)
 
-Пока гонщик управляется `BT_Hunter`, боты-беглецы используют модульные графы в `BP_PogonyaCharacter`:
+В основном раунде боты-беглецы используют **ветку B в `BT_Hunter`** (`BTS_RunnerBrain` + `MoveTo` по динамическому `RecastNavMesh`), обходя контейнеры, барьеры и рабочих без застреваний. В самом `BP_PogonyaCharacter` также сохранены модульные резервные графы (активируются при отсутствии `BP_PogonyaAIController`):
 
 - **`09_Bot_Decision`** (каждые `0,35 с`): поиск ключа → движение к `ExitLocation` при наличии ключа или открытых воротах → уклонение от гонщика (`< 650 см` → отход на `+700 см`).
 - **`10_Bot_Steering`**: **8 сферических трассировок** (`SphereTraceSingle`, радиус `40 см`, длина `200 см`, углы `0°, ±35°, ±70°, ±110°, +160°`) с весовой формулой:
@@ -93,12 +100,13 @@ Score = (Hit ? Hit.Time * 0.7 : 1.5) + Dot(Dir, Desired) * 0.5
 
 ---
 
-## Полный список 23 чистых ИИ-ассетов (`Content/Pogonya/AI`)
+## Полный список 27 чистых ИИ-ассетов (`Content/Pogonya/AI`)
 
 | Категория | Ассеты |
 | --- | --- |
-| **Контроллер, BT, BB, Decorators** | `BP_PogonyaAIController`, `BT_Hunter`, `BB_Hunter`, `BTD_IsBotActive`, `BTD_CanChaseTarget` |
-| **Задачи BT (Tasks)** | `BTT_FindNearestPickup`, `BTT_AttackTarget`, `BTT_ClearInvestigation`, `BTT_GetNextPatrolPoint`, `BTT_NotifyPatrolArrival`, `BTT_UseGuardPost`, `BTT_FindRandomPoint` |
+| **Контроллер, BT, BB, Decorators** | `BP_PogonyaAIController`, `BT_Hunter`, `BB_Hunter`, `BTD_IsBotActive`, `BTD_IsHunter`, `BTD_CanChaseTarget` |
+| **Сервисы BT (Services)** | `BTS_HunterCombat`, `BTS_RunnerBrain` |
+| **Задачи BT (Tasks)** | `BTT_FindNearestPickup`, `BTT_InteractPickup`, `BTT_AttackTarget`, `BTT_ClearInvestigation`, `BTT_GetNextPatrolPoint`, `BTT_NotifyPatrolArrival`, `BTT_UseGuardPost`, `BTT_FindRandomPoint` |
 | **EQS и навигация** | `EQC_TargetPlayer`, `EQS_FindCover`, `EQS_FindAttackPos`, `BP_PatrolRoute`, `BP_ObstacleZone` |
 | **Smart Object** | `SO_GuardPost`, `BP_GuardPost` |
 | **Mass AI Crowd и State Tree** | `BP_CrowdWorkerVisual`, `ST_CrowdWorker`, `DA_CrowdWorkerConfig`, `DA_PlayerObstacleConfig` |
